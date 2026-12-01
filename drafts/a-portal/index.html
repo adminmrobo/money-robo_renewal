@@ -114,8 +114,9 @@
     </div>
   </div>
   <nav class="gnb wrap" aria-label="주 메뉴"><ul>
-    <li><a href="#" aria-current="page">공시뉴스</a></li><li><a href="#">시장</a></li><li><a href="#">기업</a></li>
-    <li><a href="#">미국 증시</a></li><li><a href="#">인사이트</a></li><li><a href="#">개미의 주판</a></li><li><a href="#">머니로보 소개</a></li>
+    <li><a href="#" aria-current="page">공시뉴스</a></li><li><a href="../../pages/macro/">시장</a></li>
+    <li><a href="../../pages/ant-abacus/">개미의 주판</a></li><li><a href="../../pages/coin-abacus/">코인의 주판</a></li><li><a href="../../pages/4stocks/">4stocks!</a></li>
+    <li><a href="#">기업</a></li><li><a href="#">인사이트</a></li><li><a href="#">머니로보 소개</a></li>
   </ul></nav>
 </header>
 
@@ -141,7 +142,7 @@
     </div>
     <aside class="side">
       <div class="ins"><h2>인사이트</h2><div id="ins"></div></div>
-      <h2>Index Report</h2>
+      <h2>거시경제 지표</h2>
       <div class="reports" id="reports"></div>
     </aside>
   </section>
@@ -190,7 +191,7 @@
 
   document.getElementById("ins").innerHTML = insights.slice(0, 4).map(i =>
     `<article><span class="tag">${i.series}</span><h3><a href="#">${u.esc(i.title)}</a></h3>${i.summary ? `<p>${u.esc(i.summary)}</p>` : ""}</article>`).join("");
-  document.getElementById("reports").innerHTML = indexReports.map(r => `<a href="#">${r}</a>`).join("");
+  document.getElementById("reports").innerHTML = indexReports.map(r => `<a href="../../pages/macro/">${r}</a>`).join("");
 </script>
 </body>
 </html>

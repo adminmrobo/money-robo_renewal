@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시장 · 거시경제 지표 | 머니로보 리뉴얼 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../../assets/pages.css">
+<style>
+  .layout { display: grid; grid-template-columns: 200px 1fr; gap: 32px; align-items: start; }
+  .toc { position: sticky; top: 16px; font-size: 14px; }
+  .toc a { display: block; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--muted); }
+  .toc a b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  .toc a:hover, .toc a.on { background: var(--panel); }
+
+  .glance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 36px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-decoration: none; display: block; }
+  .tile:hover { border-color: #b9c4d4; }
+  .tile .h { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; }
+  .tile .rows { margin-top: 6px; display: grid; gap: 2px; }
+  .tile .r { display: grid; grid-template-columns: 1fr auto 64px; gap: 8px; align-items: center; font-size: 14px; }
+  .tile .r strong { font-weight: 700; }
+  .tile .r small { font-size: 12px; text-align: right; }
+
+  .report { padding: 8px 0 36px; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
+  .report > header { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; padding: 22px 0 12px; }
+  .report h2 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .report h2 span { color: var(--muted); font-weight: 600; margin-right: 8px; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .cols { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+  .side { display: grid; gap: 12px; align-content: start; }
+  .asis { font-size: 13px; border: 1px dashed #c8d0dc; border-radius: 10px; padding: 10px 12px; color: var(--muted); }
+  .asis b { color: var(--ink); }
+  .latest { display: grid; gap: 6px; }
+  .latest div { display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .latest strong { font-size: 16px; }
+  .checks { font-size: 13px; margin: 0; padding-left: 18px; color: #3d4a63; }
+  .sub { margin-top: 18px; }
+  .sub h3 { font-size: 15px; margin: 0 0 6px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .toc { position: static; display: flex; flex-wrap: wrap; gap: 4px; } .cols { grid-template-columns: 1fr; } .glance { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .glance { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div class="crumb">시장 › 거시경제 지표</div>
+    <h1>거시경제 지표</h1>
+    <p>Index Report #0~#5를 한 페이지에 모았습니다. 지표마다 같은 형식(최근 값, 기간별 흐름, 읽는 법)으로 보여 주고, 매주 자동으로 갱신합니다.</p>
+  </div>
+
+  <section class="glance" id="glance" aria-label="지표 한눈에 보기"></section>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="지표 목차"></nav>
+    <div id="reports"></div>
+  </div>
+</main>
+
+<script src="../../assets/macro-data.js"></script>
+<script src="../../assets/pages.js"></script>
+<script>
+  MRP.shell("macro", "모든 수치는 예시값입니다");
+  const M = MACRO, D = M.dates, last = D.length - 1, Y = 52;
+  const chg = (a, k) => a[last] - a[Math.max(0, last - k)];
+  const spark = (arr) => {
+    const a = arr.slice(-Y), mn = Math.min(...a), mx = Math.max(...a), r = mx - mn || 1;
+    return `<svg viewBox="0 0 64 20" width="64" height="20" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${a.map((v, i) => `${i / (a.length - 1) * 64},${18 - (v - mn) / r * 16}`).join(" ")}"/></svg>`;
+  };
+  const dirOf = v => v > 0 ? "up" : v < 0 ? "down" : "flat";
+  const val = (v, unit) => unit === "%" || unit === "%p" ? v.toFixed(2) + "%" : MRP.fmt(v, v > 1000 ? 0 : 2) + (unit === "원" ? "원" : "");
+
+  document.getElementById("glance").innerHTML = M.reports.map(r => `
+    <a class="tile" href="#${r.id}"><div class="h"><span><b style="color:var(--ink)">${r.no} ${r.title}</b></span><span>1년 변화</span></div>
+      <div class="rows">${r.series.slice(0, 3).map(s => {
+        const c = chg(s.data, Y), pct = r.unit === "%" ? c.toFixed(2) + "%p" : ((c / s.data[last - Y]) * 100).toFixed(1) + "%";
+        return `<div class="r"><span>${s.name}</span><strong>${val(s.data[last], r.unit)}</strong><small class="${dirOf(c)}">${c > 0 ? "+" : ""}${pct}</small></div>`;
+      }).join("")}</div></a>`).join("");
+
+  document.getElementById("toc").innerHTML = M.reports.map(r => `<a href="#${r.id}"><b>${r.no}</b>${r.title}</a>`).join("");
+
+  const periods = [["3개월", 13], ["1년", 52], ["5년", 260], ["전체", D.length]];
+  document.getElementById("reports").innerHTML = M.reports.map(r => `
+    <section class="report" id="${r.id}">
+      <header><div><h2><span>${r.no}</span>${r.title}</h2><div class="meta">갱신 ${r.cycle} · 출처 ${r.source}</div></div>
+        <div class="seg" role="group" aria-label="${r.title} 기간">${periods.map(([l, k], i) => `<button data-r="${r.id}" data-k="${k}" aria-pressed="${i === 1}">${l}</button>`).join("")}</div></header>
+      <div class="cols">
+        <div><div id="c-${r.id}"></div>${(r.extra || []).map((e, i) => `<div class="sub"><h3>${e.name}</h3><div id="e-${r.id}-${i}"></div></div>`).join("")}
+          ${r.scatter ? `<div class="sub"><h3>지수와 VIX는 반대로 움직이는가</h3><div id="s-${r.id}"></div></div>` : ""}</div>
+        <aside class="side">
+          <div class="latest">${r.series.map(s => `<div><span>${s.name}</span><strong>${val(s.data[last], r.unit)}</strong></div>`).join("")}<span class="caption">${D[last]} 기준</span></div>
+          <div class="analysis"><h3>읽는 법</h3><p>${r.what}</p></div>
+          ${r.checks ? `<div><b style="font-size:13px">함께 볼 지표</b><ul class="checks">${r.checks.map(c => `<li>${c}</li>`).join("")}</ul></div>` : ""}
+          <div class="asis"><b>지금 사이트</b><br>${r.now.form}<br>마지막 갱신: ${r.now.updated}<br><a href="https://money-robo.com/${r.slug}/" target="_blank" rel="noopener">기존 페이지 보기</a></div>
+        </aside>
+      </div>
+    </section>`).join("");
+
+  function draw(r, k) {
+    const s = Math.max(0, D.length - k), dates = D.slice(s);
+    MRP.lineChart(document.getElementById("c-" + r.id), { dates, unit: r.unit === "원" ? "원" : r.unit, rebase: r.rebase, legend: true, series: r.series.map(x => ({ ...x, data: x.data.slice(s) })), label: r.title });
+    (r.extra || []).forEach((e, i) => MRP.lineChart(document.getElementById(`e-${r.id}-${i}`), { dates, unit: e.unit, zero: e.zero, height: 170, series: [{ name: e.name, data: e.data.slice(s), color: "var(--s3)" }] }));
+    if (r.scatter) scatter(r, s);
+  }
+  function scatter(r, s) {
+    const xs = [], ys = [];
+    for (let i = Math.max(1, s); i < D.length; i++) { xs.push(Math.log(r.scatter.x[i] / r.scatter.x[i - 1]) * 100); ys.push(r.scatter.y[i] - r.scatter.y[i - 1]); }
+    const m = a => a.reduce((p, c) => p + c, 0) / a.length, mx = m(xs), my = m(ys);
+    const cov = xs.reduce((p, v, i) => p + (v - mx) * (ys[i] - my), 0), rr = cov / Math.sqrt(xs.reduce((p, v) => p + (v - mx) ** 2, 0) * ys.reduce((p, v) => p + (v - my) ** 2, 0));
+    const W = 760, H = 240, P = 36, ex = Math.max(...xs.map(Math.abs)), ey = Math.max(...ys.map(Math.abs));
+    const X = v => W / 2 + v / ex * (W / 2 - P), Yy = v => H / 2 - v / ey * (H / 2 - 20);
+    document.getElementById("s-" + r.id).innerHTML = `<p class="caption">주간 로그수익률(가로)과 VIX 변화(세로) · 피어슨 상관계수 <b style="color:var(--ink)">${rr.toFixed(2)}</b> — 음수면 지수가 내릴 때 VIX가 오르는 관계</p>
+      <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="S&P 500 수익률과 VIX 변화 산점도, 상관계수 ${rr.toFixed(2)}">
+      <line x1="${P}" x2="${W - P}" y1="${H / 2}" y2="${H / 2}" stroke="#d5dbe4"/><line x1="${W / 2}" x2="${W / 2}" y1="10" y2="${H - 10}" stroke="#d5dbe4"/>
+      <text x="${W - P}" y="${H / 2 - 6}" font-size="11" fill="#607089" text-anchor="end">지수 상승</text><text x="${W / 2 + 6}" y="20" font-size="11" fill="#607089">VIX 상승</text>
+      ${xs.map((v, i) => `<circle cx="${X(v)}" cy="${Yy(ys[i])}" r="3" fill="var(--s4)" fill-opacity=".45"/>`).join("")}</svg></div>`;
+  }
+  M.reports.forEach(r => draw(r, 52));
+  document.getElementById("reports").addEventListener("click", e => {
+    const b = e.target.closest(".seg button"); if (!b) return;
+    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    draw(M.reports.find(r => r.id === b.dataset.r), +b.dataset.k);
+  });
+</script>
+</body>
+</html>
