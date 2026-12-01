@@ -1,9 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import DisclosureStatus from "../components/DisclosureStatus.astro";
+import { u } from "../lib/u";
 ---
 <Base title="공시 현황" active="news" description="머니로보 로봇기자가 읽은 공시가 쌓여 온 과정과 이번 주 변화">
   <main class="wrap">
     <DisclosureStatus full />
+    <p class="caption" style="margin-top:8px">공시 패턴을 주가·거시경제와 같은 날짜 축에서 보려면 <a href={u("3d/?mode=all")}>3D로 보는 시장</a>으로 가세요.</p>
   </main>
 </Base>

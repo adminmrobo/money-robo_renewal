@@ -26,7 +26,8 @@ const brands = [
   { href: u("ant-abacus/"), name: "개미의 주판®", line: "미국 상장사 약 4,500곳의 하루를 세고 분석합니다.", c: "#a3540a" },
   { href: u("coin-abacus/"), name: "코인의 주판®", line: "비트코인·이더리움과 현물 ETF·블록체인 기업을 함께 봅니다.", c: "#0f6e66" },
   { href: u("4stocks/"), name: "4stocks!®", line: "미국 3~5달러 보통주의 위험 신호를 먼저 봅니다.", c: "#5b3cc4" },
-  { href: u("market/"), name: "거시경제 지표", line: "기준금리·미국 금리·VIX·원자재·환율을 매주 갱신합니다.", c: "#0e3a6e" }
+  { href: u("market/"), name: "거시경제 지표", line: "기준금리·미국 금리·VIX·원자재·환율을 매주 갱신합니다.", c: "#0e3a6e" },
+  { href: u("3d/"), name: "3D로 보는 시장", line: "주가 변화·공시 패턴·거시경제를 같은 날짜 축의 3D 공간에서 봅니다.", c: "#13264a" }
 ];
 ---
 <Base title="머니로보" active="">
@@ -112,7 +113,7 @@ const brands = [
   .mix a:hover { background: var(--panel); }
   .mix i { height: 8px; border-radius: 3px; background: var(--brand); }
   .mix b { text-align: right; }
-  .brands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .brands { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
   .brand { border: 1px solid var(--line); border-left: 5px solid var(--bc); border-radius: 10px; padding: 14px 16px; text-decoration: none; display: grid; gap: 4px; }
   .brand strong { font-size: 17px; color: var(--bc); }
   .brand span { font-size: 14px; color: #3d4a63; }

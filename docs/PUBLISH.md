@@ -27,6 +27,15 @@ AHNBOAT LAB '지식 노드 현황'과 같은 틀: 로봇기자의 이번 주 읽
 - 만들기: 공시 DB에서 CSV(time, company, market, type, slug)를 내보내 `python tools/build_disclosure_status.py --csv 파일.csv` → 매일 발행 때 함께 실행
 - 지금은 `--demo`로 만든 예시 데이터(가상기업 290곳, 3개월)
 
+## 3D로 보는 시장 (/3d/)
+
+주가 변화 · 공시 패턴 · 거시경제를 같은 날짜 축(가로)에 놓는 공통 3D 장면 (three.js).
+- 깊이 = 업종 / 공시 유형 묶음 / 지표, 높이 = 값. '한 공간에'는 세 데이터를 앞뒤로 나란히 배치
+- 공통 조작: 끌어서 돌리기·휠 확대, 보는 각도(비스듬히·정면·위·옆), 시점 막대·재생, 오른쪽 읽기 패널, 마우스를 올리면 값
+- 데이터 변환: `site/src/scripts/market3d-data.ts` — 주가(업종 10개, 예시), 공시(disclosure_status.json), 거시경제(macro-data.js)
+- 실제 연결 시 같은 파일에서 입력만 바꾸면 화면은 그대로
+- 주소 뒤에 `?mode=stock|disc|macro|all`로 처음 보기를 고를 수 있음
+
 ## 기존 사이트에서 옮기기 (한 번)
 
 1. `python tools/wp_export_month.py --days 30` — 최근 30일 글을 `site/src/content/news/`로
