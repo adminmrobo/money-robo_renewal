@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 A · 뉴스 포털형 | 머니로보 리뉴얼 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap">
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #1a1f2b;
+    --muted: #5c6475;
+    --rule: #d9dde5;
+    --up: #d7263d;      /* 한국 증시 관례: 상승 빨강 */
+    --down: #1f5fbf;    /* 하락 파랑 */
+    --brand: #14325c;
+    --tint: #f4f6f9;
+    --serif: "Noto Serif KR", serif;
+    --sans: "Pretendard", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  .mock-bar { background: var(--brand); color: #fff; font-size: 13px; padding: 6px 0; }
+  .mock-bar .wrap { display: flex; justify-content: space-between; gap: 12px; }
+  .mock-bar a { text-decoration: underline; white-space: nowrap; }
+
+  header.mast { border-bottom: 1px solid var(--rule); }
+  .mast-top { display: flex; align-items: flex-end; justify-content: space-between; padding-top: 22px; padding-bottom: 14px; gap: 16px; }
+  .logo { font: 900 34px/1 var(--serif); letter-spacing: -0.02em; color: var(--brand); }
+  .logo small { display: block; font: 500 13px/1.4 var(--sans); color: var(--muted); letter-spacing: 0; margin-top: 6px; }
+  .mast-meta { text-align: right; font-size: 14px; color: var(--muted); }
+  .search { display: flex; gap: 6px; margin-top: 8px; }
+  .search input { border: 1px solid var(--rule); padding: 7px 10px; font: inherit; width: 200px; border-radius: 4px; }
+  .search button { border: 0; background: var(--brand); color: #fff; padding: 7px 14px; border-radius: 4px; font: inherit; cursor: pointer; }
+  nav.gnb ul { list-style: none; display: flex; gap: 28px; margin: 0; padding: 12px 0; overflow-x: auto; }
+  nav.gnb a { font-weight: 600; white-space: nowrap; }
+  nav.gnb a[aria-current] { color: var(--brand); box-shadow: inset 0 -3px 0 var(--brand); padding-bottom: 10px; }
+
+  .ticker { background: var(--tint); border-bottom: 1px solid var(--rule); font-size: 14px; }
+  .ticker ul { list-style: none; margin: 0 auto; padding-top: 10px; padding-bottom: 10px; display: flex; gap: 32px; overflow-x: auto; }
+  .ticker li { white-space: nowrap; display: flex; gap: 8px; align-items: baseline; }
+  .ticker b { font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .ticker .note { color: var(--muted); font-size: 12px; margin-left: auto; }
+
+  .front { display: grid; grid-template-columns: 1fr 360px; gap: 40px; padding: 36px 0 28px; border-bottom: 1px solid var(--rule); }
+  .lead .kicker { color: var(--up); font-weight: 700; font-size: 14px; }
+  .lead h1 { font: 900 clamp(30px, 4.2vw, 46px)/1.22 var(--serif); letter-spacing: -0.02em; margin: 8px 0 16px; max-width: 18ch; }
+  .lead p { font-size: 18px; color: #333a48; max-width: 38em; margin: 0 0 18px; }
+  .lead .figs { display: flex; gap: 28px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--rule); }
+  .lead .figs div { font-size: 14px; color: var(--muted); }
+  .lead .figs strong { display: block; font: 700 22px/1.3 var(--serif); color: var(--ink); }
+  .byline { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .seconds { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 26px; }
+  .seconds article h2 { font: 700 20px/1.4 var(--serif); margin: 4px 0 6px; }
+  .seconds article p { margin: 0; color: var(--muted); font-size: 15px; }
+  .tag { font-size: 13px; font-weight: 600; color: var(--brand); }
+
+  .wire h2 { font-size: 16px; margin: 0 0 4px; }
+  .wire .sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .wire ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--rule); }
+  .wire li { position: relative; padding: 0 0 16px 18px; }
+  .wire li::before { content: ""; position: absolute; left: -6px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2px solid var(--brand); }
+  .wire time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wire a { display: block; font-weight: 600; line-height: 1.45; }
+
+  .desk { padding: 32px 0; display: grid; grid-template-columns: 1fr 320px; gap: 40px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+  .tabs button { border: 0; background: none; font: 600 15px var(--sans); padding: 10px 14px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .list h3 { font: 700 17px/1.45 var(--serif); margin: 2px 0 4px; }
+  .list p { margin: 0; font-size: 14px; color: var(--muted); }
+  .list .when { font-size: 13px; color: var(--muted); white-space: nowrap; text-align: right; }
+
+  aside.side h2 { font-size: 16px; margin: 0 0 12px; }
+  .ins { border-top: 3px solid var(--ink); padding-top: 12px; margin-bottom: 28px; }
+  .ins article { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .ins h3 { font: 700 16px/1.4 var(--serif); margin: 2px 0; }
+  .ins p { margin: 0; font-size: 14px; color: var(--muted); }
+  .reports { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reports a { font-size: 13px; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; }
+
+  footer { background: var(--tint); border-top: 1px solid var(--rule); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+  footer ul { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  footer a { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .front, .desk { grid-template-columns: 1fr; }
+    .seconds { grid-template-columns: 1fr; }
+    .mast-top { flex-direction: column; align-items: flex-start; }
+    .mast-meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="wrap"><span>리뉴얼 목업 · 시안 A 뉴스 포털형 — 지수·시각은 예시값입니다</span><a href="../../index.html">시안 목록으로</a></div></div>
+
+<header class="mast">
+  <div class="wrap mast-top">
+    <a class="logo" href="#">머니로보<small>로봇기자가 쓰는 공시·시장 뉴스</small></a>
+    <div class="mast-meta">
+      <div id="today"></div>
+      <form class="search" role="search" onsubmit="return false"><input type="search" placeholder="기업명, 공시 유형 검색" aria-label="기사 검색"><button>검색</button></form>
+    </div>
+  </div>
+  <nav class="gnb wrap" aria-label="주 메뉴"><ul>
+    <li><a href="#" aria-current="page">공시뉴스</a></li><li><a href="#">시장</a></li><li><a href="#">기업</a></li>
+    <li><a href="#">미국 증시</a></li><li><a href="#">인사이트</a></li><li><a href="#">개미의 주판</a></li><li><a href="#">머니로보 소개</a></li>
+  </ul></nav>
+</header>
+
+<div class="ticker"><ul class="wrap" id="ticker"></ul></div>
+
+<main class="wrap">
+  <section class="front">
+    <div>
+      <article class="lead" id="lead"></article>
+      <div class="seconds" id="seconds"></div>
+    </div>
+    <aside class="wire" aria-label="방금 들어온 공시">
+      <h2>방금 들어온 공시</h2>
+      <p class="sub">공시 접수 후 자동으로 기사가 됩니다</p>
+      <ol id="wire"></ol>
+    </aside>
+  </section>
+
+  <section class="desk">
+    <div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <ul class="list" id="list"></ul>
+    </div>
+    <aside class="side">
+      <div class="ins"><h2>인사이트</h2><div id="ins"></div></div>
+      <h2>Index Report</h2>
+      <div class="reports" id="reports"></div>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul><li><a href="#">회사소개</a></li><li><a href="#">기사 제보 및 요청</a></li><li><a href="#">광고 및 협업 문의</a></li><li><a href="#">이용약관</a></li><li><a href="#">개인정보처리방침</a></li><li><a href="#">청소년보호정책</a></li></ul>
+    <p>(주)엠로보 · 서울 강서구 마곡 · 0507-1360-6139<br>발행인·편집인 안상선 · 등록일 2019-05-21<br>© Money-Robo. 모든 권리 보유.</p>
+  </div>
+</footer>
+
+<script src="../../assets/sample-data.js"></script>
+<script>
+  const { articles, indices, types, insights, indexReports } = MR, u = MRu;
+  document.getElementById("today").textContent = "2026년 12월 1일 화요일 · " + MR.asOf.slice(11) + " 기준";
+
+  document.getElementById("ticker").innerHTML = indices.map(i =>
+    `<li><b>${i.name}</b><span class="num">${u.fmt(i.value)}</span><span class="num ${u.dir(i.change)}">${u.pct(i.change)}</span></li>`
+  ).join("") + `<li class="note">예시값</li>`;
+
+  const lead = articles[1];
+  document.getElementById("lead").innerHTML = `
+    <div class="kicker">${types[lead.type].label} · ${lead.market}</div>
+    <h1><a href="#">${u.esc(lead.title)}</a></h1>
+    <p>${u.esc(lead.summary)}</p>
+    <div class="figs">${lead.figures.map(f => `<div>${f.k}<strong>${f.v}</strong></div>`).join("")}</div>
+    <div class="byline">머니로보 · ${u.md(lead.time)} ${u.hm(lead.time)}</div>`;
+
+  document.getElementById("seconds").innerHTML = [articles[0], articles[10]].map(a => `
+    <article><span class="tag">${types[a.type].label}</span><h2><a href="#">${u.esc(a.title)}</a></h2><p>${u.esc(a.summary)}</p></article>`).join("");
+
+  document.getElementById("wire").innerHTML = articles.slice(0, 7).map(a =>
+    `<li><time>${u.md(a.time)} ${u.hm(a.time)}</time><a href="#">${u.esc(a.title)}</a></li>`).join("");
+
+  const tabs = ["전체", "유가증권", "코스닥", "미국"];
+  const tabEl = document.getElementById("tabs"), listEl = document.getElementById("list");
+  function show(t) {
+    tabEl.innerHTML = tabs.map(x => `<button role="tab" aria-selected="${x === t}" data-t="${x}">${x}</button>`).join("");
+    const rows = articles.filter(a => t === "전체" || a.market === t);
+    listEl.innerHTML = rows.map(a => `<li><div><span class="tag">${types[a.type].label}</span><h3><a href="#">${u.esc(a.title)}</a></h3><p>${u.esc(a.summary)}</p></div><div class="when">${u.md(a.time)}<br>${u.hm(a.time)}</div></li>`).join("")
+      || `<li><p>이 시장에는 아직 기사가 없습니다.</p></li>`;
+  }
+  tabEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.t); });
+  show("전체");
+
+  document.getElementById("ins").innerHTML = insights.slice(0, 4).map(i =>
+    `<article><span class="tag">${i.series}</span><h3><a href="#">${u.esc(i.title)}</a></h3>${i.summary ? `<p>${u.esc(i.summary)}</p>` : ""}</article>`).join("");
+  document.getElementById("reports").innerHTML = indexReports.map(r => `<a href="#">${r}</a>`).join("");
+</script>
+</body>
+</html>

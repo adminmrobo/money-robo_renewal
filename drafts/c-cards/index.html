@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 C · 공시 카드 피드형 | 머니로보 리뉴얼 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #eef1f5;
+    --card: #ffffff;
+    --ink: #141b2b;
+    --muted: #66728a;
+    --line: #dde2ea;
+    --brand: #0b4a8b;
+    --up: #d7263d; --down: #1f5fbf;
+    /* 공시 묶음 색 */
+    --g-영업: #0f8a6a; --g-지분: #7a4cc2; --g-자본: #c77700; --g-경영: #2f6fd6; --g-미국: #4a5468;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Pretendard", system-ui, sans-serif; font-variant-numeric: tabular-nums; padding-bottom: 72px; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .mock-bar { background: var(--ink); color: #fff; font-size: 12px; padding: 6px 16px; display: flex; justify-content: space-between; gap: 8px; }
+
+  header.app { position: sticky; top: 0; z-index: 5; background: rgba(238,241,245,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 600px; margin: 0 auto; padding: 12px 16px 10px; }
+  .brand { display: flex; justify-content: space-between; align-items: center; }
+  .brand b { font-size: 20px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
+  .brand span { font-size: 12px; color: var(--muted); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .chips button { flex: none; font: 600 13px "Pretendard", sans-serif; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chips .follow[aria-pressed="true"] { background: #f3b400; border-color: #f3b400; color: var(--ink); }
+
+  main { max-width: 600px; margin: 0 auto; padding: 14px 16px; }
+  .mkt { display: flex; gap: 14px; overflow-x: auto; font-size: 13px; padding: 4px 2px 12px; }
+  .mkt div { flex: none; }
+  .mkt b { font-weight: 600; margin-right: 4px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .day { font-size: 13px; font-weight: 700; color: var(--muted); margin: 16px 2px 8px; }
+
+  .card { background: var(--card); border-radius: 14px; padding: 14px 16px 12px; margin-bottom: 10px; border-top: 4px solid var(--gc); }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+  .card .type { color: var(--gc); font-weight: 700; }
+  .card h2 { font-size: 17px; line-height: 1.4; margin: 6px 0 4px; }
+  .card h2 a { text-decoration: none; }
+  .card .co { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+  .card .co strong { font-size: 14px; }
+  .star { border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: #b8c0cc; padding: 4px; }
+  .star[aria-pressed="true"] { color: #f3b400; }
+  .card p { margin: 0; font-size: 14px; color: #3d475c; }
+
+  /* 유형별 카드 본문 */
+  .shift { margin: 10px 0 4px; }
+  .shift .track { position: relative; height: 10px; background: #edf0f4; border-radius: 5px; }
+  .shift .from, .shift .to { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 5px; }
+  .shift .from { background: #c9cfda; }
+  .shift .to { background: var(--gc); opacity: .85; }
+  .shift .labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .shift .labels strong { color: var(--ink); }
+  .amount { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 4px; }
+  .amount strong { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--gc); }
+  .amount span { font-size: 13px; color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .facts span { font-size: 12px; background: #f3f5f8; border-radius: 6px; padding: 3px 8px; }
+  .more { display: flex; gap: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+  .more a { color: var(--brand); text-decoration: none; font-weight: 600; }
+  .empty { background: #fff; border-radius: 14px; padding: 28px 18px; text-align: center; color: var(--muted); }
+  .empty button { margin-top: 10px; font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+
+  nav.tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); }
+  nav.tabbar ul { list-style: none; margin: 0 auto; padding: 6px 8px; max-width: 600px; display: grid; grid-template-columns: repeat(5, 1fr); }
+  nav.tabbar a { display: block; text-align: center; font-size: 12px; text-decoration: none; color: var(--muted); padding: 6px 0; }
+  nav.tabbar a[aria-current] { color: var(--brand); font-weight: 700; }
+  nav.tabbar svg { display: block; margin: 0 auto 2px; }
+</style>
+</head>
+<body>
+<div class="mock-bar"><span>리뉴얼 목업 · 시안 C 공시 카드 피드형 — 지수는 예시값</span><a href="../../index.html">시안 목록</a></div>
+
+<header class="app">
+  <div class="bar">
+    <div class="brand"><b>머니로보</b><span id="asof"></span></div>
+    <div class="chips" id="chips" aria-label="공시 묶음 거르기"></div>
+  </div>
+</header>
+
+<main>
+  <div class="mkt" id="mkt" aria-label="주요 지수 예시값"></div>
+  <div id="feed" aria-live="polite"></div>
+</main>
+
+<nav class="tabbar" aria-label="하단 메뉴"><ul>
+  <li><a href="#" aria-current="page"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="14" height="5" rx="1.5"/><rect x="3" y="11" width="14" height="6" rx="1.5"/></svg>공시</a></li>
+  <li><a href="#"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="2,15 7,9 11,12 18,4"/></svg>시장</a></li>
+  <li><a href="#"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.3 5.4 16.8l.9-5.2L2.5 8l5.2-.7z"/></svg>관심</a></li>
+  <li><a href="#"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h12M4 10h12M4 16h8"/></svg>인사이트</a></li>
+  <li><a href="#"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>검색</a></li>
+</ul></nav>
+
+<script src="../../assets/sample-data.js"></script>
+<script>
+  const { articles, indices, types } = MR, u = MRu;
+  document.getElementById("asof").textContent = MR.asOf.slice(5).replace("-", "/") + " 기준";
+  document.getElementById("mkt").innerHTML = indices.map(i =>
+    `<div><b>${i.name}</b><span class="${u.dir(i.change)}">${u.pct(i.change)}</span></div>`).join("");
+
+  const groups = ["전체", "영업", "지분", "자본", "경영", "미국"];
+  let group = "전체", followOnly = false;
+  const followed = new Set(["대한조선", "미투온"]);
+
+  function renderChips() {
+    document.getElementById("chips").innerHTML =
+      groups.map(g => `<button aria-pressed="${g === group}" data-g="${g}">${g}</button>`).join("") +
+      `<button class="follow" aria-pressed="${followOnly}" data-f="1">★ 관심종목만</button>`;
+  }
+  const pctNum = s => parseFloat(s);
+  function body(a) {
+    if (a.type === "stake") {
+      const from = pctNum(a.figures[0].v), to = pctNum(a.figures[1].v), d = to - from;
+      return `<div class="shift" aria-label="지분율 ${from}%에서 ${to}%로 변동">
+        <div class="track"><div class="${d >= 0 ? "to" : "from"}" style="width:${Math.max(from, to)}%"></div><div class="${d >= 0 ? "from" : "to"}" style="width:${Math.min(from, to)}%"></div></div>
+        <div class="labels"><span>변동 전 ${from}%</span><strong class="${u.dir(d)}">${d > 0 ? "+" : ""}${d.toFixed(2)}%p → ${to}%</strong></div></div>`;
+    }
+    if (a.type === "contract") {
+      return `<div class="amount"><strong>${a.figures[0].v}</strong><span>${a.figures[1].v}와 계약</span></div>`;
+    }
+    return `<div class="facts">${a.figures.map(f => `<span>${f.k} ${f.v}</span>`).join("")}</div>`;
+  }
+  function renderFeed() {
+    const rows = articles.filter(a => (group === "전체" || types[a.type].group === group) && (!followOnly || followed.has(a.company)));
+    if (!rows.length) {
+      document.getElementById("feed").innerHTML = `<div class="empty">${followOnly ? "관심종목에 해당하는 공시가 없습니다.<br>카드의 별을 눌러 기업을 관심종목에 추가하세요." : "이 묶음에는 아직 공시가 없습니다."}<br><button data-reset="1">전체 공시 보기</button></div>`;
+      return;
+    }
+    let html = "", lastDay = "";
+    rows.forEach(a => {
+      const day = u.md(a.time);
+      if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; }
+      const g = types[a.type].group;
+      html += `<article class="card" style="--gc: var(--g-${g})">
+        <div class="meta"><span class="type">${types[a.type].label}</span><span>${a.market} · ${u.hm(a.time)}</span></div>
+        <div class="co"><strong>${u.esc(a.company)}</strong><button class="star" aria-pressed="${followed.has(a.company)}" aria-label="${u.esc(a.company)} 관심종목 ${followed.has(a.company) ? "해제" : "추가"}" data-co="${u.esc(a.company)}">★</button></div>
+        <h2><a href="#">${u.esc(a.title)}</a></h2>
+        ${body(a)}
+        <p>${u.esc(a.summary)}</p>
+        <div class="more"><a href="#">기사 전문</a><a href="#">이 기업 이전 공시</a><a href="#">원문 공시</a></div>
+      </article>`;
+    });
+    document.getElementById("feed").innerHTML = html;
+  }
+  document.getElementById("chips").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.f) followOnly = !followOnly; else group = b.dataset.g;
+    renderChips(); renderFeed();
+  });
+  document.getElementById("feed").addEventListener("click", e => {
+    const s = e.target.closest(".star");
+    if (s) { const c = s.dataset.co; followed.has(c) ? followed.delete(c) : followed.add(c); renderFeed(); return; }
+    if (e.target.closest("[data-reset]")) { group = "전체"; followOnly = false; renderChips(); renderFeed(); }
+  });
+  renderChips(); renderFeed();
+</script>
+</body>
+</html>
