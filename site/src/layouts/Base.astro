@@ -1,0 +1,67 @@
+---
+import { u } from "../lib/u";
+import "../styles/site.css";
+
+interface Props { title: string; active?: string; description?: string; }
+const { title, active = "", description = "로봇기자가 쓰는 공시·시장 뉴스와 개미의 주판®·코인의 주판®·4stocks!® 분석" } = Astro.props;
+
+const menu = [
+  { key: "news", label: "공시뉴스", href: u("news/") },
+  { key: "market", label: "시장", href: u("market/") },
+  { key: "ant", label: "개미의 주판", href: u("ant-abacus/") },
+  { key: "coin", label: "코인의 주판", href: u("coin-abacus/") },
+  { key: "four", label: "4stocks!", href: u("4stocks/") },
+  { key: "corp", label: "기업", href: "#" },
+  { key: "insight", label: "인사이트", href: "#" },
+  { key: "about", label: "머니로보 소개", href: "#" }
+];
+const tabs = [
+  { key: "home", label: "홈", href: u(), icon: "M3 9l7-6 7 6v8H3z" },
+  { key: "news", label: "공시", href: u("news/"), icon: "M3 3h14v5H3zM3 11h14v6H3z" },
+  { key: "market", label: "시장", href: u("market/"), icon: "M2 15l5-6 4 3 7-8" },
+  { key: "ant", label: "분석", href: u("ant-abacus/"), icon: "M4 4h12M4 10h12M4 16h8" },
+  { key: "search", label: "검색", href: u("news/") + "#q", icon: "M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM13 13l4 4" }
+];
+const tabActive = ["coin", "four"].includes(active) ? "ant" : active;
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title === "머니로보" ? title : `${title} | 머니로보`}</title>
+  <meta name="description" content={description}>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+  <link rel="stylesheet" href={u("assets/pages.css")}>
+  <slot name="head" />
+</head>
+<body>
+  <div class="trial">시험 버전 — 지수·차트 일부는 예시값입니다. 운영 사이트: <a href="https://money-robo.com">money-robo.com</a></div>
+  <header class="masthead">
+    <div class="wrap mh-row">
+      <a class="logo" href={u()}>머니로보<small>로봇기자가 쓰는 공시·시장 뉴스</small></a>
+      <form class="search" role="search" action={u("news/")}><input type="search" name="q" placeholder="기업명으로 공시 찾기" aria-label="기업명으로 공시 찾기"><button>검색</button></form>
+    </div>
+    <nav class="wrap gnb" aria-label="주 메뉴"><ul>
+      {menu.map(m => <li><a href={m.href} aria-current={m.key === active ? "page" : undefined}>{m.label}</a></li>)}
+    </ul></nav>
+  </header>
+
+  <slot />
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <ul class="foot-links"><li><a href="#">회사소개</a></li><li><a href="#">기사 제보 및 요청</a></li><li><a href="#">광고 및 협업 문의</a></li><li><a href="#">이용약관</a></li><li><a href="#">개인정보처리방침</a></li><li><a href="#">청소년보호정책</a></li></ul>
+      <p>개미의 주판®, 코인의 주판®, 4stocks!®는 등록상표입니다.</p>
+      <p>(주)엠로보 · 서울 강서구 마곡 · 0507-1360-6139 · 발행인·편집인 안상선 · 등록일 2019-05-21</p>
+      <p>이 사이트의 정보는 투자 권유가 아니며, 투자 판단과 책임은 투자자 본인에게 있습니다. © {new Date().getFullYear()} Money-Robo.</p>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="하단 메뉴"><ul>
+    {tabs.map(t => <li><a href={t.href} aria-current={t.key === tabActive ? "page" : undefined}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d={t.icon} /></svg>{t.label}</a></li>)}
+  </ul></nav>
+</body>
+</html>

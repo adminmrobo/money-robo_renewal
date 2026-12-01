@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/u";
+---
+<Base title="페이지를 찾을 수 없습니다">
+  <main class="wrap" style="padding:64px 24px;max-width:640px">
+    <h1 style="font-size:28px;margin:0 0 12px">찾는 페이지가 없습니다</h1>
+    <p>머니로보는 최근 한 달치 기사만 보관합니다. 오래된 기사는 정리되었을 수 있습니다.</p>
+    <p><a href={u("news/")}>최근 공시뉴스 보기</a> · <a href={u()}>첫 화면으로</a></p>
+  </main>
+</Base>

@@ -1,0 +1,10 @@
+---
+import market from "../data/market.json";
+import { fmt, pct, dir, spark } from "../lib/u";
+---
+<div class="idx-strip"><ul class="wrap" aria-label="주요 지수">
+  {market.indices.map(i => (
+    <li><b>{i.name}</b><span>{fmt(i.value)}</span><span class={dir(i.change)}>{pct(i.change)}</span><span class={dir(i.change)} set:html={spark(i.spark, 56, 18)} /></li>
+  ))}
+  <li class="note">{market.asOf} · {market.note}</li>
+</ul></div>

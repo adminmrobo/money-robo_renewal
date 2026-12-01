@@ -1,0 +1,99 @@
+---
+// 목업 pages/coin-abacus/ 에서 옮긴 화면. 숫자 데이터는 public/assets 의 JS(추후 JSON)에서 읽는다.
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/u";
+---
+<Base title="코인의 주판® 디지털자산 분석" active="coin">
+<main class="wrap">
+  <div class="page-head">
+    <div class="crumb">코인의 주판 › Today 분석</div>
+    <h1>코인의 주판<span class="reg">®</span></h1>
+    <p>비트코인·이더리움과 미국에 상장된 블록체인 기업·ETF를 함께 봅니다. 그동안 따로 올리던 '암호화폐 시황 Report(원화)'와 'Today Report(달러)'를 한 페이지로 합쳤습니다.</p>
+  </div>
+
+  <nav class="tabs" aria-label="코인의 주판 하위 메뉴">
+    <a href="#" aria-current="page">Today 분석</a><a href="#">현물 ETF 흐름</a><a href="#">블록체인 기업</a><a href="#">용어 사전</a><a href="#">지난 리포트</a>
+  </nav>
+
+  <div class="datebar"><strong>2026년 6월 16일(화) 종가</strong>
+    <div class="seg" role="group" aria-label="가격 단위"><button aria-pressed="true" data-cur="usd">달러</button><button aria-pressed="false" data-cur="krw">원화</button></div></div>
+
+  <section class="coins" id="coins" aria-label="주요 암호화폐 가격"></section>
+
+  <div class="analysis">
+    <h3>오늘의 주판 분석</h3>
+    <p>비트코인은 711달러(−1.07%) 내렸지만 이더리움은 66달러(+3.83%) 올랐습니다. 그 결과 비트코인 1개로 살 수 있는 이더리움이 38.4개에서 36.6개로 줄어, 이더리움이 상대적으로 강한 하루였습니다.</p>
+    <p>비트코인 현물 ETF 4종은 모두 내려 비트코인 방향을 그대로 따랐고, 블록체인 관련주 중에서는 비트코인을 많이 보유한 MicroStrategy의 낙폭(−8.33달러)이 가장 컸습니다.</p>
+    <small>가격은 2026.06.16 코인의 주판 Today Report에서 옮김 · 원화 환산과 아래 1년 흐름은 예시값</small>
+  </div>
+
+  <div class="grid2">
+    <section class="panel">
+      <header><h2>비트코인 1년 흐름</h2><span class="caption">값과 날짜 모두 예시</span></header>
+      <div class="body"><div id="btc"></div></div>
+    </section>
+    <section class="panel">
+      <header><h2>비트코인 현물 ETF</h2><span class="caption">달러 · 전일 대비</span></header>
+      <div class="body" style="padding:0"><table class="data"><thead><tr><th>ETF</th><th class="n">종가</th><th class="n">변동</th></tr></thead><tbody id="etf"></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:16px">
+    <header><h2>미국 블록체인 기업·ETF</h2><span class="caption">달러 · 전일 대비 등락률 막대</span></header>
+    <div class="body" style="padding:0"><table class="data bars"><thead><tr><th>종목</th><th>구분</th><th class="n">종가</th><th class="n">변동</th><th>등락률</th></tr></thead><tbody id="chain"></tbody></table></div>
+  </section>
+</main>
+<script is:inline src={u("assets/macro-data.js")}></script>
+<script is:inline src={u("assets/pages.js")}></script>
+<script is:inline>
+  const FX = 1380; // 원화 환산용 예시 환율
+  const coins = [
+    { s: "BTC", n: "비트코인", px: 65566.7, ch: -711 },
+    { s: "ETH", n: "이더리움", px: 1789.6, ch: 66 }
+  ];
+  let cur = "usd";
+  function drawCoins() {
+    const f = v => cur === "usd" ? "$" + MRP.fmt(v, 1) : MRP.fmt(v * FX, 0) + "원";
+    document.getElementById("coins").innerHTML = coins.map(c => {
+      const pct = c.ch / (c.px - c.ch) * 100;
+      return `<div class="panel coin"><div class="body"><div class="sym">${c.n} ${c.s}</div><div class="px">${f(c.px)}</div>
+        <div class="ch ${c.ch > 0 ? "up" : "down"}">${c.ch > 0 ? "+" : "−"}${f(Math.abs(c.ch))} (${pct > 0 ? "+" : ""}${pct.toFixed(2)}%)</div></div></div>`;
+    }).join("") + `<div class="panel coin"><div class="body"><div class="sym">BTC/ETH 비율</div><div class="px">36.64</div><div class="ch down">−1.80 (이더리움 강세)</div></div></div>`;
+  }
+  drawCoins();
+  document.querySelector(".datebar .seg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; cur = b.dataset.cur;
+    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawCoins();
+  });
+
+  // 예시 1년 흐름: 거시 지표 데이터의 S&P 흐름을 비트코인 가격대로 바꿔 씀
+  const D = MACRO.dates.slice(-52), base = MACRO.reports[1].series[0].data.slice(-52);
+  const raw = base.map((v, i) => 52000 + (v - base[0]) * 9 + Math.sin(i / 3) * 2600);
+  const fix = 65567 - raw[raw.length - 1];
+  const btc = raw.map((v, i) => +(v + fix * i / (raw.length - 1)).toFixed(0));
+  MRP.lineChart(document.getElementById("btc"), { dates: D, unit: "달러", digits: 0, series: [{ name: "비트코인", data: btc, color: "var(--accent)" }] });
+
+  const etf = [["iShares Bitcoin Trust (IBIT)", 37.17, -0.57], ["ARK 21Shares Bitcoin (ARKB)", 21.77, -0.32], ["Hashdex Bitcoin (DEFI)", 74.42, -0.9], ["Bitwise Bitcoin (BITB)", 35.63, -0.52]];
+  document.getElementById("etf").innerHTML = etf.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1].toFixed(2)}</td><td class="n down">${r[2].toFixed(2)}</td></tr>`).join("");
+
+  const chain = [["Coinbase Global (COIN)", "기업", 169.27, -0.35], ["MicroStrategy (MSTR)", "기업", 122.81, -8.33], ["Global X Blockchain (BKCH)", "ETF", 86.69, -0.72], ["Global X Blockchain & Bitcoin Strategy (BITS)", "ETF", 64.74, -0.39]];
+  const pcts = chain.map(r => r[3] / (r[2] - r[3]) * 100), mx = Math.max(...pcts.map(Math.abs));
+  document.getElementById("chain").innerHTML = chain.map((r, i) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2].toFixed(2)}</td><td class="n down">${r[3].toFixed(2)}</td>
+    <td><span class="b" style="width:${Math.abs(pcts[i]) / mx * 120}px;background:var(--down)"></span> <span class="down">${pcts[i].toFixed(2)}%</span></td></tr>`).join("");
+</script>
+</Base>
+<style is:global>
+  :root { --accent: #0f6e66; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 24px; overflow-x: auto; }
+  .tabs a { padding: 10px 14px; font-weight: 600; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
+  .datebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .datebar strong { font-size: 18px; }
+  .coins { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .coin .sym { font-size: 13px; color: var(--muted); }
+  .coin .px { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .coin .ch { font-weight: 600; font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-top: 20px; }
+  .bars td .b { height: 8px; border-radius: 3px; display: inline-block; vertical-align: middle; }
+  @media (max-width: 900px) { .coins { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+</style>

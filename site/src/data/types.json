@@ -1,0 +1,30 @@
+{
+ "contract": {
+  "label": "단일판매·공급계약",
+  "group": "영업"
+ },
+ "stake": {
+  "label": "특별관계자 지분변동",
+  "group": "지분"
+ },
+ "treasury": {
+  "label": "자기주식 처분",
+  "group": "자본"
+ },
+ "ceo": {
+  "label": "대표이사 변경",
+  "group": "경영"
+ },
+ "pledge": {
+  "label": "최대주주 주식 담보제공",
+  "group": "지분"
+ },
+ "sec8k": {
+  "label": "SEC 8-K 주요사항",
+  "group": "미국"
+ },
+ "legacy": {
+  "label": "기사",
+  "group": "기타"
+ }
+}

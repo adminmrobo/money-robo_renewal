@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { u, typeOf, md, hm, dir } from "../lib/u";
+
+interface Props { item: CollectionEntry<"news">; showDate?: boolean; }
+const { item, showDate = false } = Astro.props;
+const a = item.data, t = typeOf(a.type);
+const pctNum = (s: string) => parseFloat(s);
+let shift: { from: number; to: number; d: number } | null = null;
+if (a.type === "stake" && a.figures.length >= 2) {
+  const from = pctNum(a.figures[0].v), to = pctNum(a.figures[1].v);
+  shift = { from, to, d: to - from };
+}
+---
+<article class={`ncard g-${t.group}`} data-group={t.group} data-company={a.company}>
+  <div class="meta"><span class="type">{t.label}</span><span>{a.market} · {showDate ? md(a.time) + " " : ""}{hm(a.time)}</span></div>
+  <div class="co">{a.company}</div>
+  <h3><a href={u(`news/${item.id}/`)}>{a.title}</a></h3>
+  {a.type === "contract" && a.figures[0] && <div class="amount">{a.figures[0].v}</div>}
+  {shift && (
+    <div class="shift" role="img" aria-label={`지분율 ${shift.from}%에서 ${shift.to}%로 변동`}>
+      <div class="track">
+        <i style={`width:${Math.max(shift.from, shift.to)}%;background:${shift.d >= 0 ? "var(--gc)" : "#c9cfda"}`}></i>
+        <i style={`width:${Math.min(shift.from, shift.to)}%;background:${shift.d >= 0 ? "#c9cfda" : "var(--gc)"}`}></i>
+      </div>
+      <div class="labels"><span>변동 전 {shift.from}%</span><strong class={dir(shift.d)}>{shift.d > 0 ? "+" : ""}{shift.d.toFixed(2)}%p → {shift.to}%</strong></div>
+    </div>
+  )}
+  {a.type !== "contract" && !shift && a.figures.length > 0 && <div class="facts">{a.figures.map(f => <span>{f.k} {f.v}</span>)}</div>}
+  <p>{a.summary}</p>
+</article>

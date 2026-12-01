@@ -1,0 +1,115 @@
+---
+// 목업 pages/ant-abacus/ 에서 옮긴 화면. 숫자 데이터는 public/assets 의 JS(추후 JSON)에서 읽는다.
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/u";
+---
+<Base title="개미의 주판® 미국 증시 분석" active="ant">
+<main class="wrap">
+  <div class="page-head">
+    <div class="crumb">개미의 주판 › Today 분석</div>
+    <h1>개미의 주판<span class="reg">®</span></h1>
+    <p>미국 상장사 약 4,500곳의 하루를 세고, 무엇이 달라졌는지 분석해 드립니다. 숫자 나열에서 그치지 않고 '그래서 오늘 시장은 어땠나'를 한 단락으로 정리합니다.</p>
+  </div>
+
+  <nav class="tabs" aria-label="개미의 주판 하위 메뉴">
+    <a href="#" aria-current="page">Today 분석</a><a href="#">주간 밸류에이션</a><a href="#">섹터 흐름</a><a href="#">데이터 내려받기</a><a href="#">지난 리포트</a>
+  </nav>
+
+  <div class="datebar"><strong>2026년 6월 17일(수) 미국 장 마감</strong><span class="caption">숫자는 2026.06.17 개미의 주판 Today Report에서 옮김 · 섹터 일부와 분석 문장은 예시</span></div>
+
+  <div class="analysis" style="margin-bottom:20px">
+    <h3>오늘의 주판 분석</h3>
+    <p>하락 종목이 압도한 날이었습니다. NYSE는 상장 종목 4개 중 1개도 오르지 못했고(22.7%), 나스닥은 38.6%로 상대적으로 덜 약했습니다. 대형주 중심 거래소에서 매도가 더 넓게 퍼졌다는 뜻입니다.</p>
+    <p>NYSE에서는 부동산(33.1%)이, 나스닥에서는 에너지(42.4%)가 가장 많이 버텼습니다. 두 거래소 모두 기초소재가 상위 3위 안에 들었습니다.</p>
+    <p>나스닥 상승·하락 1위(+200.5%, −99.2%)는 변동 폭이 비정상적으로 커서 액면 병합·분할이나 합병 여부를 먼저 확인해야 합니다.</p>
+    <small>분석 문장은 수치에서 자동으로 만들고, 문장 속 숫자는 원자료와 자동 대조합니다.</small>
+  </div>
+
+  <section class="breadth" aria-label="거래소별 상승 종목 비율" id="breadth"></section>
+
+  <div class="two">
+    <section class="panel">
+      <header><h2>섹터별 상승 종목 비율</h2><span class="caption">상위 3개는 실제 값, 나머지는 예시</span></header>
+      <div class="body"><div class="heat" id="heat"></div></div>
+    </section>
+    <section class="panel">
+      <header><h2>특징주</h2><span class="caption">이상 변동은 자동 표시</span></header>
+      <div class="body" style="padding:0">
+        <table class="data mover"><thead><tr><th>종목</th><th>거래소</th><th class="n">등락률</th></tr></thead><tbody id="movers"></tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:20px">
+    <header><h2>주간 밸류에이션 — 섹터 중앙값</h2><span class="caption">매주 계산 · 예시값</span></header>
+    <div class="body" style="padding:0"><table class="data"><thead><tr><th>섹터</th><th class="n">PER</th><th class="n">PBR</th><th class="n">PSR</th><th class="n">EV/EBITDA</th><th class="n">지난주 대비 PER</th></tr></thead><tbody id="val"></tbody></table></div>
+  </section>
+
+  <section class="panel" style="margin-top:20px">
+    <div class="body data-cta">
+      <div><b>개미의 주판 데이터</b><br><span class="caption">미국 상장사 약 4,500곳의 재무제표 주요 항목·투자지표·주가 동향을 엑셀로 받습니다. 10-K·20-F 원자료 기준, 매주 갱신.</span></div>
+      <button>이번 주 엑셀 받기</button>
+    </div>
+  </section>
+</main>
+<script is:inline src={u("assets/pages.js")}></script>
+<script is:inline>
+  const ex = [
+    { name: "NYSE", up: 502, total: 2214 },
+    { name: "NASDAQ", up: 1305, total: 3383 }
+  ];
+  document.getElementById("breadth").innerHTML = ex.map(e => {
+    const p = e.up / e.total * 100, on = Math.round(p);
+    return `<div class="panel"><div class="body ex"><h3>${e.name} <span>${e.up.toLocaleString()} / ${e.total.toLocaleString()}개 상승</span></h3>
+      <div class="big">${p.toFixed(1)}%</div>
+      <div class="beads" role="img" aria-label="100개 중 ${on}개가 상승">${Array.from({ length: 100 }, (_, i) => `<i class="${i < on ? "on" : ""}"></i>`).join("")}</div>
+      <span class="caption">구슬 하나 = 상장 종목의 1%</span></div></div>`;
+  }).join("");
+
+  const sectors = [ // [섹터, NYSE, NASDAQ] — 실제: NYSE 부동산·기초소재·기술, NASDAQ 에너지·기타·기초소재
+    ["에너지", 21.4, 42.4], ["기타(신규상장·SPAC)", 18.2, 41.9], ["기초소재", 27.5, 40.0], ["부동산", 33.1, 36.8],
+    ["기술", 25.7, 35.2], ["헬스케어", 19.6, 33.0], ["금융", 17.9, 31.4], ["소비재", 20.3, 29.7]
+  ];
+  const real = { "NYSE": ["부동산", "기초소재", "기술"], "NASDAQ": ["에너지", "기타(신규상장·SPAC)", "기초소재"] };
+  const shade = v => `background: rgba(215,38,61,${(v / 50).toFixed(2)}); color:${v > 32 ? "#fff" : "var(--ink)"}`;
+  document.getElementById("heat").innerHTML = `<div class="hd">섹터</div><div class="hd v">NYSE</div><div class="hd v">NASDAQ</div>` +
+    sectors.map(([s, a, b]) => `<div>${s}</div><div class="v" style="${shade(a)}">${a.toFixed(1)}%${real.NYSE.includes(s) ? "" : "*"}</div><div class="v" style="${shade(b)}">${b.toFixed(1)}%${real.NASDAQ.includes(s) ? "" : "*"}</div>`).join("") +
+    `<div class="caption" style="grid-column:1/-1;border:0">* 예시값</div>`;
+
+  const movers = [
+    { t: "Carnival (CCM)", x: "NYSE", c: 16.4 }, { t: "ImmuCell (ICCM)", x: "NASDAQ", c: 200.5 },
+    { t: "Webster Financial 우선주 (WBX)", x: "NYSE", c: -12.7 }, { t: "Meiwu Technology (WOK)", x: "NASDAQ", c: -99.2 }
+  ];
+  document.getElementById("movers").innerHTML = movers.map(m => `<tr><td>${m.t}${Math.abs(m.c) >= 90 ? '<span class="flag">액면·합병 확인</span>' : ""}</td><td>${m.x}</td><td class="n ${m.c > 0 ? "up" : "down"}">${m.c > 0 ? "+" : ""}${m.c}%</td></tr>`).join("");
+
+  const val = [["기술", 31.2, 6.8, 6.1, 22.4, 0.8], ["헬스케어", 24.5, 4.1, 4.3, 17.9, -0.6], ["금융", 13.1, 1.4, 3.2, 10.8, 0.2], ["에너지", 11.8, 1.9, 1.3, 6.2, -1.1], ["소비재", 20.7, 3.6, 1.6, 13.5, 0.3], ["부동산", 33.9, 2.1, 7.4, 19.6, 1.4]];
+  document.getElementById("val").innerHTML = val.map(r => `<tr><td>${r[0]}</td>${r.slice(1, 5).map(v => `<td class="n">${v.toFixed(1)}</td>`).join("")}<td class="n ${r[5] > 0 ? "up" : "down"}">${r[5] > 0 ? "+" : ""}${r[5].toFixed(1)}</td></tr>`).join("");
+</script>
+</Base>
+<style is:global>
+  :root { --accent: #a3540a; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 24px; overflow-x: auto; }
+  .tabs a { padding: 10px 14px; font-weight: 600; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
+  .datebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .datebar strong { font-size: 18px; }
+
+  .breadth { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .ex h3 { font-size: 15px; margin: 0 0 2px; display: flex; justify-content: space-between; }
+  .ex h3 span { font-weight: 500; color: var(--muted); font-size: 13px; }
+  .big { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .beads { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin: 12px 0 6px; }
+  .beads i { aspect-ratio: 1; border-radius: 50%; background: #dde3eb; }
+  .beads i.on { background: var(--up); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .heat { display: grid; grid-template-columns: 1fr repeat(2, 72px); font-size: 13px; }
+  .heat > div { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .heat .hd { font-weight: 600; color: var(--muted); font-size: 12px; background: var(--panel); }
+  .heat .v { text-align: right; font-weight: 600; }
+  .mover td:first-child { font-weight: 700; }
+  .flag { display: inline-block; font-size: 11px; font-weight: 700; color: #8a4b00; background: #fff1dc; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+  .data-cta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .data-cta button { font: 600 14px "Pretendard", sans-serif; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  @media (max-width: 820px) { .breadth, .two { grid-template-columns: 1fr; } }
+</style>

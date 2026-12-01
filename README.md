@@ -2,11 +2,22 @@
 
 [money-robo.com](https://money-robo.com) 리뉴얼 목업 저장소. 여러 시안을 만들어 비교·테스트하고, 최종적으로 기존 사이트(카페24 WordPress + Elementor)를 대체하는 것이 목표다.
 
-미리보기: https://adminmrobo.github.io/money-robo_renewal/
+미리보기: https://adminmrobo.github.io/money-robo_renewal/ (목업) · https://adminmrobo.github.io/money-robo_renewal/new/ (새 사이트)
+
+## 결정 (2026-12-01)
+
+- WordPress + Elementor → 정적 사이트(Astro, `site/`)로 교체
+- 기존 기사는 최근 한 달치만 옮기고 나머지는 폐기 (`tools/wp_export_month.py`)
+- 회원 기능 없음 → 관심종목은 브라우저 저장
+- 화면은 시안 A·B·C를 섞은 구성
+- 발행 흐름: `docs/PUBLISH.md`
 
 ## 구성
 
 ```
+site/                      새 사이트 (Astro) — npm install && npm run build
+tools/                     한 달치 이전 스크립트, 자동 발행용 write_article()
+.github/workflows/pages.yml  목업 + 새 사이트(/new/) 미리보기 배포
 index.html                 시안 목록 · 비교 기준 · 메뉴 개편안 · 테스트 체크리스트
 assets/sample-data.js      세 시안이 함께 쓰는 샘플 데이터 (이 파일만 바꾸면 모든 시안에 반영)
 drafts/a-portal/           시안 A 뉴스 포털형
