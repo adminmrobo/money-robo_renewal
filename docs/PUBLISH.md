@@ -19,6 +19,14 @@ site/dist/                        빌드 결과 = 그대로 올리는 정적 파
 3. `cd site && npm run build` (기사 수천 건도 수십 초 안팎)
 4. `site/dist/`를 호스팅에 올리기 — 카페24 서버면 `rsync -az --delete site/dist/ 서버:/웹루트/`
 
+## 공시 현황 (첫 화면 블록 · /status/)
+
+AHNBOAT LAB '지식 노드 현황'과 같은 틀: 로봇기자의 이번 주 읽기 + 공시 전체(접수 순서대로 켜지는 재생 화면) · 이번 주(요일별) · 현재 모습(보는 기준: 공시 유형 / 시장).
+
+- 데이터: `site/public/data/disclosure_status.json`
+- 만들기: 공시 DB에서 CSV(time, company, market, type, slug)를 내보내 `python tools/build_disclosure_status.py --csv 파일.csv` → 매일 발행 때 함께 실행
+- 지금은 `--demo`로 만든 예시 데이터(가상기업 290곳, 3개월)
+
 ## 기존 사이트에서 옮기기 (한 번)
 
 1. `python tools/wp_export_month.py --days 30` — 최근 30일 글을 `site/src/content/news/`로

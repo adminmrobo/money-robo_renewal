@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import IndexStrip from "../components/IndexStrip.astro";
 import NewsCard from "../components/NewsCard.astro";
+import DisclosureStatus from "../components/DisclosureStatus.astro";
 import insights from "../data/insights.json";
 import { u, typeOf, md, hm, byTimeDesc } from "../lib/u";
 
@@ -63,6 +64,8 @@ const brands = [
       {groups.map((g, i) => <button aria-pressed={i === 0 ? "true" : "false"} data-g={g}>{g}</button>)}
     </div>
     <div class="cards" id="cards">{rest.slice(2, 11).map(n => <NewsCard item={n} showDate />)}</div>
+
+    <DisclosureStatus />
 
     <div class="section-h"><h2>머니로보 분석</h2></div>
     <div class="brands">{brands.map(b => <a class="brand" href={b.href} style={`--bc:${b.c}`}><strong>{b.name}</strong><span>{b.line}</span></a>)}</div>

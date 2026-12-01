@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import NewsCard from "../../components/NewsCard.astro";
-import { typeOf, md, byTimeDesc } from "../../lib/u";
+import { u, typeOf, md, byTimeDesc } from "../../lib/u";
 
 const all = (await getCollection("news")).sort(byTimeDesc);
 const markets = ["전체", "유가증권", "코스닥", "미국"];
@@ -20,7 +20,7 @@ for (const n of all) {
     <div class="page-head">
       <div class="crumb">공시뉴스</div>
       <h1>공시뉴스</h1>
-      <p>공시가 접수되면 로봇기자가 자동으로 기사를 씁니다. 최근 한 달치 기사를 보여 줍니다.</p>
+      <p>공시가 접수되면 로봇기자가 자동으로 기사를 씁니다. 최근 한 달치 기사를 보여 줍니다. 공시가 쌓여 온 흐름은 <a href={u("status/")}>공시 현황</a>에서 볼 수 있습니다.</p>
     </div>
     <div class="filters">
       <input type="search" id="q" placeholder="기업명" aria-label="기업명으로 거르기">

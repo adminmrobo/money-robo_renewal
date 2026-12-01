@@ -16,7 +16,7 @@
 
 ```
 site/                      새 사이트 (Astro) — npm install && npm run build
-tools/                     한 달치 이전 스크립트, 자동 발행용 write_article()
+tools/                     한 달치 이전, 자동 발행용 write_article(), 공시 현황 집계(build_disclosure_status.py)
 .github/workflows/pages.yml  목업 + 새 사이트(/new/) 미리보기 배포
 index.html                 시안 목록 · 비교 기준 · 메뉴 개편안 · 테스트 체크리스트
 assets/sample-data.js      세 시안이 함께 쓰는 샘플 데이터 (이 파일만 바꾸면 모든 시안에 반영)
