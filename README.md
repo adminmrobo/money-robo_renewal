@@ -15,7 +15,7 @@ drafts/c-cards/            시안 C 공시 카드 피드형 (모바일 우선)
 pages/macro/               공통 화면: 거시경제 지표 (Index Report #0~#5)
 pages/ant-abacus/          공통 화면: 개미의 주판® (미국 증시 분석, 신설)
 pages/coin-abacus/         공통 화면: 코인의 주판® (디지털자산 분석, 신설)
-pages/4stocks/             공통 화면: 4stocks!® (미국 4달러 안팎 주식 분석, 신설)
+pages/4stocks/             공통 화면: 4stocks!® (미국 3~5달러 보통주 분석, 우선주·ETF 제외, 신설)
 assets/pages.css, pages.js 공통 화면 스타일·메뉴·차트 도우미
 assets/macro-data.js       거시경제 지표 예시 데이터
 docs/IA.md                 현재 사이트 진단과 메뉴 개편안
